@@ -1,0 +1,5 @@
+group order 1092 H1 dimension 100
+order-7 class 3 size 156 determinant = 2^28 * 7^24 * 13^100
+order-7 class 5 size 156 determinant = 2^28 * 7^24 * 13^100
+order-7 class 6 size 156 determinant = 2^28 * 7^24 * 13^100
+All exact group checks passed.

@@ -1,0 +1,128 @@
+{
+  "schema_version": 2,
+  "claim_id": "P43",
+  "repository": {
+    "commit": "unavailable",
+    "dirty": true
+  },
+  "command": [
+    "python3",
+    "verify43.py"
+  ],
+  "environment": {
+    "software": [
+      {
+        "name": "runner-python",
+        "version": "3.12.16"
+      },
+      {
+        "name": "PARI/GP",
+        "version": "2.19.1"
+      },
+      {
+        "name": "Python",
+        "version": "3.12.16"
+      }
+    ],
+    "hardware": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "mathematics": {
+    "assertion_tested": "Four model fields of degree 14 satisfy the irreducibility, signature and decomposition checks in fields.gp and the recomputed conditional class group lists [],[2],[],[] admit unconditional quotient certificates.",
+    "coefficient_domain": "number fields and integer arithmetic with PARI quotient certification",
+    "conventions": "labels i=1,2,3,4 in the order 96a2 864a1 864b1 864c1",
+    "inputs": [
+      "F(T)-j_0 T at the four rational invariants from the paper"
+    ],
+    "bounds": {
+      "i_min": 1,
+      "i_max": 4,
+      "places": [
+        2,
+        3,
+        7,
+        13,
+        83
+      ]
+    },
+    "non_claims": [
+      "Not complete units or class-group invariants. No statement about other fields."
+    ]
+  },
+  "randomness": {
+    "used": true,
+    "generator": "GP default for each separate -f process",
+    "seed": "initial GP state with no .gprc"
+  },
+  "run": {
+    "started_at": "2026-12-14T17:29:44.891039+00:00",
+    "runtime_seconds": 869.261017,
+    "exit_status": 0,
+    "status": "completed",
+    "timeout_seconds": 1200.0,
+    "max_output_bytes": 60000,
+    "resource_limits": {
+      "memory_bytes": null,
+      "cpu_seconds": null,
+      "max_cores": 5,
+      "max_threads": 1
+    },
+    "missing_results": [],
+    "invalid_results": []
+  },
+  "execution_artifacts": [
+    "verify43.py",
+    "fields.gp",
+    "certify7.gp"
+  ],
+  "input_artifacts": [
+    {
+      "path": "verify43.py",
+      "sha256": "d236343426c1d5bc3c1b7bce209b890098acff9dbab237e6842830715c91aafc",
+      "sha256_after": "d236343426c1d5bc3c1b7bce209b890098acff9dbab237e6842830715c91aafc"
+    },
+    {
+      "path": "fields.gp",
+      "sha256": "6a6e27a84f50995fdda94ae5d460a87635420dfece519659ed9202f2b4d1e022",
+      "sha256_after": "6a6e27a84f50995fdda94ae5d460a87635420dfece519659ed9202f2b4d1e022"
+    },
+    {
+      "path": "certify7.gp",
+      "sha256": "32866518fa3224648bf44de2c157b10b7d69be5ad71600c2688eb558dc121290",
+      "sha256_after": "32866518fa3224648bf44de2c157b10b7d69be5ad71600c2688eb558dc121290"
+    }
+  ],
+  "output_directory": "out",
+  "declared_results": [],
+  "outputs": [
+    {
+      "path": "out/stdout.txt",
+      "sha256": "1c6be83c042aedcafac63c8e30be5e52e033079df669fb3bab112c4f4342981c",
+      "kind": "log"
+    },
+    {
+      "path": "out/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "log"
+    }
+  ],
+  "checks": [
+    {
+      "check": "input hashes unchanged",
+      "passed": true
+    },
+    {
+      "check": "process exited successfully within enforced limits",
+      "passed": true
+    },
+    {
+      "check": "declared result files are present and regular",
+      "passed": true
+    }
+  ],
+  "result": "Run completed; mathematical assertion requires interpretation and review.",
+  "residual_risks": [
+    "Command success does not establish the mathematical interpretation.",
+    "Only listed input artifacts are pinned; external dependencies need recorded versions.",
+    "The thread cap uses conventional environment variables; a child program may ignore them."
+  ]
+}

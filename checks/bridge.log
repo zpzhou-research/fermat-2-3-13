@@ -1,0 +1,4 @@
+1 reduced=x^14 - 2*x^13 - 39*x^12 + 78*x^11 + 702*x^10 - 1404*x^9 - 7020*x^8 + 12870*x^7 + 42588*x^6 - 62946*x^5 - 158652*x^4 + 158652*x^3 + 333801*x^2 - 164376*x - 301293   field disc=[2, 3, 13; 18, 12, 13]   generator and maximal order OK
+2 reduced=x^14 - 2*x^13 + 13*x^12 - 52*x^11 + 104*x^10 - 364*x^9 + 806*x^8 - 1300*x^7 + 2990*x^6 - 4212*x^5 + 4680*x^4 - 7020*x^3 + 5265*x^2 - 1458*x - 243   field disc=[2, 3, 13; 18, 14, 13]   generator and maximal order OK
+3 reduced=x^14 - 6*x^13 - 52*x^11 + 78*x^10 + 208*x^8 - 780*x^7 + 741*x^6 - 858*x^5 + 2184*x^4 - 2808*x^3 + 1664*x^2 - 576*x + 24   field disc=[2, 3, 13; 18, 14, 13]   generator and maximal order OK
+4 reduced=x^14 - 2*x^13 + 13*x^12 - 52*x^11 + 104*x^10 - 364*x^9 + 806*x^8 - 1300*x^7 + 2990*x^6 - 4212*x^5 + 4680*x^4 - 7020*x^3 + 5265*x^2 - 3210*x + 3261   field disc=[2, 3, 13; 18, 14, 13]   generator and maximal order OK

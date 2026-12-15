@@ -1,0 +1,10 @@
+96a2 140608/3 | unit,scalar,DeltaU,S,tangent [7, 8, 7, 8, 9] | nullity(Delta) 3 | signed lifts OK
+96a2 7301384/3 | unit,scalar,DeltaU,S,tangent [7, 8, 7, 8, 9] | nullity(Delta) 3 | signed lifts OK
+96a2 97336/81 | unit,scalar,DeltaU,S,tangent [7, 8, 7, 8, 9] | nullity(Delta) 3 | signed lifts OK
+864a1 exterior: 98 pairs; (Frobenius power, common digit) = [[0, 4]]
+864a1 -216 | unit,scalar,DeltaU,S,tangent [7, 7, 6, 7, 8] | nullity(Delta) 2 | signed lifts OK
+864b1 exterior: 98 pairs; (Frobenius power, common digit) = [[0, 6]]
+864b1 -13824 | unit,scalar,DeltaU,S,tangent [7, 8, 7, 8, 9] | nullity(Delta) 2 | signed lifts OK
+864c1 1536 | unit,scalar,DeltaU,S,tangent [7, 8, 7, 8, 9] | nullity(Delta) 5 | signed lifts OK
+96a2 at x = 1 mod 7: g(1) = 21, g(36) = 0 mod 49
+ALL CROSS-CHECKS PASS

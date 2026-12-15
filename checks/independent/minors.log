@@ -1,0 +1,9 @@
+96a2   unprojected unit minor=6   with scalar=5
+96a2   r=8   projected unit minor=3   augmented minor=5   tangent minors=[5, 6, 2]
+864a1   unprojected unit minor=2   with scalar=0
+864a1   r=7   projected unit minor=5   augmented minor=6   tangent minors=[3]
+864b1   unprojected unit minor=6   with scalar=3
+864b1   r=8   projected unit minor=2   augmented minor=3   tangent minors=[4]
+864c1   unprojected unit minor=5   with scalar=3
+864c1   r=8   projected unit minor=5   augmented minor=5   tangent minors=[3]
+PASS: all six tangent minors and their unit and augmented subminors are nonzero.

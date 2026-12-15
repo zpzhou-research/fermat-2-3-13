@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use these computations, please cite the accompanying paper."
+type: software
+title: "fermat-2-3-13: Computational supplement"
+authors:
+  - family-names: Zhou
+    given-names: Zhong-Peng
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "On the generalized Fermat equation x² + y³ = z¹³"
+  authors:
+    - family-names: Zhou
+      given-names: Zhong-Peng
+  year: 2026
