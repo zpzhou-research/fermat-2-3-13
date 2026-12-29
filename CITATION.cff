@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "If you use these computations, please cite the accompanying paper."
 type: software
+repository-code: "https://github.com/zpzhou-research/fermat-2-3-13"
 title: "fermat-2-3-13: Computational supplement"
 authors:
   - family-names: Zhou
@@ -8,7 +9,7 @@ authors:
 license: MIT
 preferred-citation:
   type: unpublished
-  title: "On the generalized Fermat equation x² + y³ = z¹³"
+  title: "The equation x² + y³ = z¹³ and rational points on four twists of X(13)"
   authors:
     - family-names: Zhou
       given-names: Zhong-Peng

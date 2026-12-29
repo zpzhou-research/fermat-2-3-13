@@ -1,37 +1,16 @@
-# Local TeX build products. Keep the paper PDF, BBL and computation logs.
-/paper/*.aux
-/paper/*.blg
-/paper/*.fdb_latexmk
-/paper/*.fls
-/paper/*.log
-/paper/*.out
-/paper/*.synctex*
-/paper/*.toc
-/paper/*.xdv
-/paper/*.bbl-SAVE-ERROR
-/paper/build/
-/paper/out/
 __pycache__/
 *.py[cod]
 .venv/
-*.swp
-*~
-.DS_Store
-Thumbs.db
+.ipynb_checkpoints/
 .vscode/
 .idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
 .env
 
-# Track reference outputs even when a user's global Git excludes these types.
-!/checks/**/*.log
-!/checks/*.out
-!/records/*.log
-!/records/class-group/out/
-!/records/class-group/out/*.txt
-!/records/class-group/out/*.json
-!/paper/*.pdf
-!/paper/*.bbl
-
-# Notebook checkpoints and desktop metadata
-.ipynb_checkpoints/
-desktop.ini
+# Keep the reference values even when local Git settings exclude logs.
+!/results/*.log
+!/results/*.out

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Check the uniform local rank test for signature (2,3,13).
+"""Verify the units, comparison coordinates and tangent ranks for (2,3,13).
 
 Run with Python 3.10+ using the standard library only.
 Each field is Q[T]/(F(T)-j0*T) in the original coordinate T = alpha.
 The witnesses below came from PARI/GP 2.19.1, using bnfinit(...,1).fu
 and nfroots followed by an exact change of generator. All witness
 identities and ranks are checked from scratch. No use of GRH is made.
-This does not certify class groups, the exterior sieve or the global
-geometric arguments. It is independent of the manuscript and other files.
+The class-group certificates are separate. The exterior sieve uses
+verify() to obtain the unit columns, ell(alpha) and target coordinates.
 """
 from fractions import Fraction as Q
 
@@ -63,212 +63,268 @@ EXTRA = [
     [62192, 3783, 60839, 52316, -313602, -792498, -926460, -683580, -350292, -129516, -34878, -6750, -900, -75, -3],
 ]
 
+
 def check(condition, message):
     if not condition:
         raise ArithmeticError(message)
 
-def product(a,b):
-    c = [0]*(len(a)+len(b)-1)
-    for i,x in enumerate(a):
-        for j,y in enumerate(b):
-            c[i+j] += x*y
+
+def product(a, b):
+    """Multiply polynomials with coefficients in ascending order."""
+    c = [0] * (len(a) + len(b) - 1)
+    for i, x in enumerate(a):
+        for j, y in enumerate(b):
+            c[i + j] += x * y
     return c
 
-F = [13,5,1]
+
+# F = A_2 * A_4^3. In each quotient algebra X represents alpha.
+F = [13, 5, 1]
 for _ in range(3):
-    F = product(F,[1,19,20,7,1])
+    F = product(F, [1, 19, 20, 7, 1])
 N = 14
-ONE = [1]+[0]*(N-1)
-X = [0,1]+[0]*(N-2)
-ZERO = [0]*N
+ONE = [1] + [0] * (N - 1)
+X = [0, 1] + [0] * (N - 2)
+ZERO = [0] * N
 
-def residue(q,m):
-    return q.numerator*pow(q.denominator,-1,m)%m
 
-def sub(a,b):
-    return [x-y for x,y in zip(a,b,strict=True)]
+def residue(q, m):
+    return q.numerator * pow(q.denominator, -1, m) % m
 
-def scale(c,a):
-    return [c*x for x in a]
+
+def sub(a, b):
+    return [x - y for x, y in zip(a, b, strict=True)]
+
+
+def scale(c, a):
+    return [c * x for x in a]
+
 
 def field_polynomial(j):
+    """Return the coefficients of G_j(T) = F(T) - j*T."""
     g = F.copy()
     g[1] -= j
     return g
 
+
 class Algebra:
     """Arithmetic modulo the monic polynomial g, over Q or Z/m."""
-    def __init__(self,g,m=None):
+
+    def __init__(self, g, m=None):
         self.m = m
         self.g = self.reduce_coeffs(g)
-        check(len(g)==N+1 and g[-1]==1, "expected a monic polynomial of degree 14")
+        check(len(g) == N + 1 and g[-1] == 1, "expected a monic polynomial of degree 14")
 
-    def reduce_coeffs(self,v):
-        return [residue(x,self.m) for x in v] if self.m else v
+    def reduce_coeffs(self, v):
+        return [residue(x, self.m) for x in v] if self.m else v
 
-    def mul(self,a,b):
-        c = product(a,b)
-        for k in range(len(c)-1,N-1,-1):
+    def mul(self, a, b):
+        c = product(a, b)
+        # Eliminate the terms of degree >= N using the monic relation g(X) = 0.
+        for k in range(len(c) - 1, N - 1, -1):
             if c[k]:
                 for i in range(N):
-                    c[k-N+i] -= c[k]*self.g[i]
+                    c[k - N + i] -= c[k] * self.g[i]
         return self.reduce_coeffs(c[:N])
 
-    def power(self,a,n):
+    def power(self, a, n):
         r = ONE
         while n:
-            if n&1:
-                r = self.mul(r,a)
+            if n & 1:
+                r = self.mul(r, a)
             n >>= 1
             if n:
-                a = self.mul(a,a)
+                a = self.mul(a, a)
         return r
 
-    def evaluate(self,p,a):
+    def evaluate(self, p, a):
         z = ZERO
         for c in reversed(self.reduce_coeffs(p)):
-            z = self.mul(z,a)
+            z = self.mul(z, a)
             z[0] += c
         return self.reduce_coeffs(z)
 
-    def check_unit(self,u):
-        # Newton identities applied to multiplication by u on the Q-algebra.
-        # Integral characteristic polynomial and constant term +/-1 prove
-        # integrality of u and of its inverse.
+    def check_unit(self, u):
+        """Prove that u and its inverse are integral by Newton's identities."""
         traces = [0]
         coeffs = [1]
-        p = ONE
-        for k in range(1,N+1):
-            p = self.mul(p,u)
-            col = p
+        power = ONE
+        for k in range(1, N + 1):
+            power = self.mul(power, u)
+            # Column i of multiplication by u^k represents u^k * X^i.
+            col = power
             trace = 0
             for i in range(N):
                 trace += col[i]
-                col = self.mul(col,X)
+                col = self.mul(col, X)
             traces.append(trace)
-            ck = -sum(coeffs[k-i]*traces[i] for i in range(1,k+1))*Q(1,k)
-            check(ck.denominator==1, "nonintegral characteristic polynomial")
+
+            # Coefficient of T^(N-k) in the characteristic polynomial.
+            numerator = -sum(coeffs[k - i] * traces[i] for i in range(1, k + 1))
+            ck = numerator * Q(1, k)
+            check(ck.denominator == 1, "nonintegral characteristic polynomial")
             coeffs.append(ck)
-        check(abs(coeffs[-1])==1, "norm is not a unit")
+        check(abs(coeffs[-1]) == 1, "norm is not a unit")
+
 
 def trim(p):
-    while p and p[-1]==0:
+    while p and p[-1] == 0:
         p.pop()
     return p
 
-def coprime_mod(a,b,p):
-    a,b = trim(a.copy()),trim(b.copy())
+
+def coprime_mod(a, b, p):
+    """Apply the Euclidean algorithm to two polynomials over F_p."""
+    a, b = trim(a.copy()), trim(b.copy())
     while b:
-        inv = pow(b[-1],-1,p)
-        while len(a)>=len(b):
-            c = a[-1]*inv%p
-            for i in range(len(b)):
-                a[i-len(b)] = (a[i-len(b)]-c*b[i])%p
+        inv = pow(b[-1], -1, p)
+        while len(a) >= len(b):
+            offset = len(a) - len(b)
+            c = a[-1] * inv % p
+            for i, coeff in enumerate(b):
+                a[offset + i] = (a[offset + i] - c * coeff) % p
             trim(a)
-        a,b = b,a
-    return len(a)==1
+        a, b = b, a
+    return len(a) == 1
+
 
 def check_irreducible(g):
-    # Rabin irreducibility criterion for 14 = 2*7.
-    R = Algebra(g,83)
+    # Rabin's criterion for degree 14 = 2 * 7.
+    R = Algebra(g, 83)
     x = X
-    for i in range(1,N+1):
-        x = R.power(x,83)
-        if i in (2,7):
-            check(coprime_mod(R.g,sub(x,X),83),"proper factor mod 83")
-    check(x==X,"Frobenius order mod 83")
+    for i in range(1, N + 1):
+        x = R.power(x, 83)
+        if i in (2, 7):
+            check(coprime_mod(R.g, sub(x, X), 83), "proper factor mod 83")
+    check(x == X, "Frobenius order mod 83")
+
 
 def check_unique_root_at_43(j):
-    # In the 96a2 field alpha gives an embedding into Q_43.
-    # A monic target with just one simple mod-43 root has at most one
-    # Q_43 root, hence at most one root in this field.
-    g = [residue(c,43) for c in field_polynomial(j)]
-    roots = [x for x in range(43) if sum(c*x**i for i,c in enumerate(g))%43==0]
-    check(len(roots)==1,"wrong number of roots modulo 43")
-    check(sum(i*g[i]*roots[0]**(i-1) for i in range(1,len(g)))%43!=0,"multiple root")
+    # Independent check of the uniqueness proved using the primes above 13.
+    # The 96a2 field embeds in Q_43. Each monic target is integral at 43,
+    # so a unique simple root modulo 43 gives at most one root in this field.
+    g = [residue(c, 43) for c in field_polynomial(j)]
+    roots = [x for x in range(43) if sum(c * x**i for i, c in enumerate(g)) % 43 == 0]
+    check(len(roots) == 1, "wrong number of roots modulo 43")
+    derivative = sum(i * g[i] * roots[0]**(i - 1) for i in range(1, len(g)))
+    check(derivative % 43 != 0, "multiple root")
     return roots[0]
 
+
 def decode(row):
-    check(len(row)==N+1 and row[0]%7,"bad witness")
-    return [Q(c,row[0]) for c in row[1:]]
+    check(len(row) == N + 1 and row[0] % 7, "bad witness")
+    return [Q(c, row[0]) for c in row[1:]]
+
 
 def rank(cols):
+    """Count independent columns over F_7 by successive pivot elimination."""
     basis = {}
     for col in cols:
-        v = [c%7 for c in col]
-        for i,b in basis.items():
-            v = [c%7 for c in sub(v,scale(v[i],b))]
+        v = [c % 7 for c in col]
+        for i, b in basis.items():
+            v = [c % 7 for c in sub(v, scale(v[i], b))]
         if any(v):
-            i = next(i for i,c in enumerate(v) if c)
-            basis[i] = [c%7 for c in scale(pow(v[i],-1,7),v)]
+            i = next(i for i, c in enumerate(v) if c)
+            basis[i] = [c % 7 for c in scale(pow(v[i], -1, 7), v)]
     return len(basis)
 
-def verify(lab):
+
+def comparison_targets(lab, R):
+    """List (j,t) in sieve order, including the intermediate quotient on 96a2."""
     js = CENTERS[lab]
-    for j, expected in zip(js, [[9,30,16],[29],[43],[17]][lab], strict=True):
-        check(residue(j,49)==expected, "j mod 49")
-        check((81*Q(j)).denominator==1, "denominator bound")
-        check(((Q(j)/1728).denominator==1)==(j==-13824), "integer solution test")
+    targets = [(js[0], X)]
+    if lab == 0:
+        extra_js = js[1:] + [Q(21952, 9)]
+        targets.extend(zip(extra_js, map(decode, EXTRA), strict=True))
+        roots43 = [check_unique_root_at_43(j) for j, _ in targets]
+        print("96a2 comparison roots mod 43:", roots43)
+        reductions = {tuple(R.reduce_coeffs(t)) for _, t in targets}
+        check(len(reductions) == 4, "coincident reductions")
+    return targets
+
+
+def tangent(j, t, R, S, q, log7):
+    """Compute tau = -1/G_j'(t) mod 7 and verify it at j + 7 and j - 7."""
+    g = field_polynomial(j)
+    derivative = [i * g[i] for i in range(1, len(g))]
+    slope = R.evaluate(derivative, R.reduce_coeffs(t))
+    inv = R.power(slope, q - 2)
+    check(R.mul(slope, inv) == ONE, "ramified center")
+    tau = R.reduce_coeffs(scale(-1, inv))
+
+    # For h = +/-7 the lift is t + h*t/G_j'(t) modulo 49.
+    # The minus sign in tau comes from ell(1 + 7*a) = -a modulo 7.
+    t49 = S.reduce_coeffs(t)
+    for sign in (1, -1):
+        h = 7 * sign
+        y = S.reduce_coeffs(sub(t49, scale(-h, S.mul(t49, inv))))
+        check(S.evaluate(field_polynomial(j + h), y) == ZERO, "lift")
+        change = R.reduce_coeffs(sub(log7(y), log7(t49)))
+        check(change == R.reduce_coeffs(scale(sign, tau)), "tangent")
+    return tau
+
+
+def verify(lab):
+    """Check one field and return the three inputs used by exterior_check.py."""
+    js = CENTERS[lab]
+    expected_digits = [[9, 30, 16], [29], [43], [17]][lab]
+    for j, expected in zip(js, expected_digits, strict=True):
+        check(residue(j, 49) == expected, "j mod 49")
+        check((81 * Q(j)).denominator == 1, "denominator bound")
+        check(((Q(j) / 1728).denominator == 1) == (j == -13824), "integer solution test")
+
     g = field_polynomial(js[0])
     check_irreducible(g)
-    K,R,S = Algebra(g),Algebra(g,7),Algebra(g,49)
-    # This identity also proves squarefreeness modulo 7. A common
-    # residue degree multiple gives the same logarithm on each factor.
-    q = 7**[12,14,14,4][lab]
-    check(R.power(X,q)==X,"residue algebra")
-    def log7(u):
-        v = sub(S.power(S.reduce_coeffs(u),q-1),ONE)
-        check(all(x%7==0 for x in v),"nonunit at 7")
-        return [(x//7)%7 for x in v]
-    def delta(v):
-        # In the monomial basis the first entry is the scalar coordinate.
-        return [(x%7) for x in sub(R.power(v,7),v)[1:]]
+    K, R, S = Algebra(g), Algebra(g, 7), Algebra(g, 49)
+    # The exponent of 7 is a common multiple of the residue degrees.
+    # G divides T^q - T modulo 7, so its reduction is squarefree.
+    q = 7 ** [12, 14, 14, 4][lab]
+    check(R.power(X, q) == X, "residue algebra")
 
+    def log7(u):
+        # Compute the numerator modulo 49 before dividing by 7.
+        v = sub(S.power(S.reduce_coeffs(u), q - 1), ONE)
+        check(all(x % 7 == 0 for x in v), "nonunit at 7")
+        return [(x // 7) % 7 for x in v]
+
+    def delta(v):
+        # Drop the constant coefficient to quotient by the common scalar line.
+        return [x % 7 for x in sub(R.power(v, 7), v)[1:]]
+
+    # Computation 2.4. The columns of H together with ONE span U.
     units = [decode(row) for row in UNITS[lab]]
     for u in units:
         K.check_unit(u)
-    if lab==1:
-        K.check_unit(scale(Q(1,13),K.power(X,14)))
-    check(log7(scale(13,ONE))==scale(2,ONE),"wrong cusp coefficient")
-    U = [log7(u) for u in units]
-    check(rank(U)==7,"dependent units")
-    V = U+[ONE]
-    D = [delta(v) for v in V]
-    A = D+[delta(log7(X))]
-    r = rank(V)
-    check(rank(D)==r-1 and rank(A)==r,"kernel test")
-    check(r==[8,7,8,8][lab],"unexpected global rank")
+    if lab == 1:
+        K.check_unit(scale(Q(1, 13), K.power(X, 14)))
+    check(log7(scale(13, ONE)) == scale(2, ONE), "wrong cusp coefficient")
+    H = [log7(u) for u in units]
+    check(rank(H) == 7, "dependent units")
+    U = H + [ONE]
+    r = rank(U)
+    check(r == [8, 7, 8, 8][lab], "unexpected global rank")
 
-    targets = [(js[0],X)]
-    if lab==0:
-        targets += list(zip(js[1:]+[Q(21952,9)],map(decode,EXTRA),strict=True))
-        roots43 = [check_unique_root_at_43(j) for j,t in targets]
-        print("96a2 comparison roots mod 43:",roots43)
-        check(len({tuple(R.reduce_coeffs(t)) for j,t in targets})==4,"coincident reductions")
-    for j,t in targets:
-        G = field_polynomial(j)
-        check(K.evaluate(G,t)==ZERO,"wrong root in K")
+    # Computation 5.3. Delta kills precisely the scalar line in U.
+    # The extra column is Delta(ell(alpha)).
+    log_alpha = log7(X)
+    delta_U = [delta(v) for v in U]
+    augmented = delta_U + [delta(log_alpha)]
+    check(rank(delta_U) == r - 1 and rank(augmented) == r, "kernel test")
+
+    targets = comparison_targets(lab, R)
+    for j, t in targets:
+        check(K.evaluate(field_polynomial(j), t) == ZERO, "wrong root in K")
         if j not in js:
-            continue
-        dg = [i*G[i] for i in range(1,len(G))]
-        slope = R.evaluate(dg,R.reduce_coeffs(t))
-        inv = R.power(slope,q-2)
-        check(R.mul(slope,inv)==ONE,"ramified center")
-        tau = R.reduce_coeffs(scale(-1,inv))
-        # Verify against the two lifts over j+7 and j-7.
-        t49 = S.reduce_coeffs(t)
-        for sign in (1,-1):
-            h = 7*sign
-            y = S.reduce_coeffs(sub(t49,scale(-h,S.mul(t49,inv))))
-            check(S.evaluate(field_polynomial(j+h),y)==ZERO,"lift")
-            check(R.reduce_coeffs(sub(log7(y),log7(t49)))==R.reduce_coeffs(scale(sign,tau)),"tangent")
-        last = rank(A+[delta(tau)])
-        check(last==r+1,"tangent not separated")
-        print(LABELS[lab],str(j),[rank(U),r,rank(D),rank(A),last])
+            continue  # The intermediate quotient is used only for the sieve.
+        tau = tangent(j, t, R, S, q, log7)
+        last = rank(augmented + [delta(tau)])
+        check(last == r + 1, "tangent not separated")
+        print(LABELS[lab], str(j), [rank(H), r, rank(delta_U), rank(augmented), last])
 
-    return V, log7(X), [R.reduce_coeffs(t) for j,t in targets]
+    return U, log_alpha, [R.reduce_coeffs(t) for _, t in targets]
 
-if __name__=="__main__":
+
+if __name__ == "__main__":
     print("label, j, [units, with scalar, Delta, +Delta(log alpha), +Delta(tangent)]")
     for lab in range(4):
         verify(lab)
